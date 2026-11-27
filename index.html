@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c9182b">
+  <title>Магазин у дома — продукты на каждый день</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="routing.js" defer></script>
+  <script src="route-map.js" defer></script>
+  <script src="order-position.js" defer></script>
+  <script src="address-lookup.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к каталогу</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">М</span><span>Магазин <br>у дома</span></a>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Найти продукт" aria-label="Найти продукт" maxlength="100" disabled></label>
+      <button id="cart-button" type="button" class="cart-button" disabled><span aria-hidden="true">🛒</span> Корзина <span id="cart-count">0</span></button>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section id="home" class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span> <span class="shop-address"></span></p>
+        <h1>Всё нужное<br>на каждый день</h1>
+        <p class="hero-description">Учебный магазин. Соберите корзину и попробуйте оформить виртуальный заказ.</p>
+        <a href="#catalog" class="hero-link">Смотреть продукты</a>
+      </div>
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="hero-notes">
+        <div><span aria-hidden="true">◷</span> <span><strong>Доставка на дом</strong><small>Заказ от 1 500 ₽</small></span></div>
+        <div><span aria-hidden="true">◎</span> <span><strong>Самовывоз</strong><small>Заказ ждёт вас 5 часов</small></span></div>
+      </div>
+    </section>
+
+    <nav class="categories" aria-label="Категории продуктов" id="categories"></nav>
+
+    <section id="showcase" aria-labelledby="featured-title">
+      <div class="section-heading"><h2 id="featured-title">Чаще всего берут</h2><p>Основное для домашней корзины</p></div>
+      <div class="product-grid featured-grid" id="featured"></div>
+    </section>
+    <section id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading"><h2 id="catalog-title">Все продукты</h2><p id="catalog-count" aria-live="polite"></p></div>
+      <div class="product-grid" id="products"></div>
+      <p id="no-products" class="empty-results" hidden>Ничего не нашли. Попробуйте другое название или выберите другую категорию.</p>
+    </section>
+  </main>
+  <footer class="shell footer"><strong>Магазин у дома</strong><span class="shop-address"></span></footer>
+  <aside id="order-card" class="order-card" aria-labelledby="order-title" hidden>
+    <div class="order-heading">
+      <span id="order-grip" class="order-grip" role="group" tabindex="0" aria-label="Переместить заказ стрелками. Home возвращает карточку в угол." title="Перетащить карточку"><span aria-hidden="true">⠿</span></span>
+      <h2 id="order-title" tabindex="-1">Ваш заказ</h2>
+      <button id="order-toggle" type="button" aria-controls="order-details" aria-expanded="false">Детали</button>
+    </div>
+    <p id="order-status" role="status"></p>
+    <div id="order-details" hidden>
+      <p id="order-reference"></p>
+      <ol id="order-progress" class="order-progress" aria-label="Этапы доставки"></ol>
+      <p id="order-note"></p>
+      <ul id="order-items" class="order-items" aria-label="Товары в заказе" tabindex="0"></ul>
+      <button id="order-home" type="button" class="text-button" hidden>Вернуть в угол</button>
+    </div>
+  </aside>
+  <div id="toast" class="toast" hidden><p id="toast-message" role="status"></p><button id="toast-retry" type="button" hidden>Повторить</button></div>
+  <p id="catalog-cart-status" class="toast cart-feedback" role="status" aria-atomic="true"></p>
+
+  <dialog id="shop-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-head"><h2 id="dialog-title" tabindex="-1"></h2><button id="close-dialog" class="icon-button" type="button" aria-label="Закрыть">×</button></header>
+      <div id="dialog-error" class="error" hidden><p role="alert"></p><button id="dialog-retry" type="button">Повторить</button></div>
+
+      <section id="cart-panel" hidden>
+        <p id="cart-quantity-status" class="cart-feedback cart-feedback-inline" role="status" aria-atomic="true"></p>
+        <div id="empty-cart" class="empty-cart" hidden><span aria-hidden="true">🛒</span><h3>Список покупок пока пуст</h3><p>Добавьте первые товары, чтобы собрать заказ.</p><button id="back-to-products" class="primary" type="button">К продуктам</button></div>
+        <div id="filled-cart" hidden><ul id="cart-lines" class="cart-lines"></ul><div class="total-line"><span>Итого</span><strong id="cart-total"></strong></div><button id="checkout-button" class="primary full" type="button">Оформить заказ</button></div>
+      </section>
+
+      <form id="checkout" hidden>
+        <button class="text-button" id="back-to-cart" type="button">Вернуться в корзину</button>
+        <fieldset class="methods">
+          <legend>Как получить заказ?</legend>
+          <label><input type="radio" name="method" value="delivery" checked><span><strong>Доставка на дом</strong><small>От 1 500 ₽</small></span></label>
+          <label><input type="radio" name="method" value="pickup"><span><strong>Самовывоз</strong><small>Храним 5 часов</small></span></label>
+        </fieldset>
+        <fieldset class="recipient" aria-describedby="recipient-help">
+          <legend>Данные получателя</legend>
+          <p class="field-note" id="recipient-help">Введите фамилию и имя. Отчество можно пропустить.</p>
+          <div class="name-fields">
+            <label>Фамилия<input name="lastName" autocomplete="family-name" maxlength="60" required></label>
+            <label>Имя<input name="firstName" autocomplete="given-name" maxlength="60" required></label>
+            <label>Отчество <small>необязательно</small><input name="middleName" autocomplete="additional-name" maxlength="60"></label>
+          </div>
+        </fieldset>
+        <section id="delivery-fields" class="fulfillment">
+          <label for="address">Улица и номер дома в Москве</label>
+          <div class="address-lookup">
+            <input id="address" name="address" role="combobox" aria-autocomplete="list" aria-controls="address-options" aria-expanded="false" aria-describedby="address-help" autocomplete="off" placeholder="Например, Тверская, 13" maxlength="120" required>
+            <ul id="address-options" class="address-options" role="listbox" aria-label="Подсказки адреса" hidden></ul>
+            <p id="address-lookup-status" class="field-note" role="status" hidden></p>
+            <button type="button" class="text-button" id="address-lookup-retry" hidden>Повторить поиск</button>
+          </div>
+          <p class="field-note" id="address-help">Начните вводить улицу. Выберите дом из подсказок, и магазин рассчитает маршрут. Введённый адрес передаётся сервису поиска.</p>
+          <div id="route-status" aria-live="polite"></div>
+          <button type="button" class="secondary" id="route-retry" hidden>Повторить расчёт</button>
+          <section id="route-map-panel" class="route-map-panel" aria-labelledby="route-map-title" hidden>
+            <h3 id="route-map-title">Маршрут доставки</h3>
+            <div class="route-map-frame" id="route-map-frame">
+              <canvas id="route-sketch" width="720" height="340" role="img" aria-label="Схема пути от магазина до получателя"></canvas>
+              <div id="route-map" aria-label="Карта пути доставки" inert></div>
+            </div>
+            <p id="route-map-status" class="field-note" role="status"></p>
+            <ol class="route-legend">
+              <li><strong>От магазина</strong><span>Котельническая набережная, 29 (точка старта)</span></li>
+              <li><strong>До получателя</strong><span id="route-map-destination"></span></li>
+            </ol>
+          </section>
+          <p class="attribution"><a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> · <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Исправить карту</a></p>
+        </section>
+        <section id="pickup-fields" class="fulfillment" hidden><strong class="shop-address"></strong><p>Пункт самовывоза учебный. Заказ будет ждать 5 часов после оформления.</p></section>
+        <p id="minimum-message" class="minimum" role="status" hidden></p>
+        <div class="total-line"><span>К оплате</span><strong id="checkout-total"></strong></div>
+        <button class="primary full" id="payment-button" type="submit">Перейти к оплате</button>
+      </form>
+
+      <section id="payment-panel" hidden>
+        <button class="text-button" id="back-to-checkout" type="button">Вернуться к оформлению</button>
+        <p id="payment-summary"></p>
+        <div class="demo-card"><span>Магазин у дома</span><strong>Виртуальная карта</strong><span class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 0426</span><small>Учебная оплата</small></div>
+        <p class="field-note">Карта уже выдана для этого заказа. Реальные деньги не списываются.</p>
+        <button id="pay-button" type="button" class="primary full"></button>
+      </section>
+
+    </div>
+  </dialog>
+</body>
+</html>
