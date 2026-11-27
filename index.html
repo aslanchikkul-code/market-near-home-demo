@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c9182b">
+  <meta name="description" content="Учебный продуктовый магазин с корзиной и виртуальным оформлением заказа.">
   <title>Магазин у дома — продукты на каждый день</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="style.css">
   <script src="catalog.js" defer></script>
   <script src="routing.js" defer></script>
@@ -68,6 +72,16 @@
   </aside>
   <div id="toast" class="toast" hidden><p id="toast-message" role="status"></p><button id="toast-retry" type="button" hidden>Повторить</button></div>
   <p id="catalog-cart-status" class="toast cart-feedback" role="status" aria-atomic="true"></p>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./service-worker.js').catch(function () {
+          // Сайт остаётся доступен и без офлайн-кэша.
+        });
+      });
+    }
+  </script>
 
   <dialog id="shop-dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
